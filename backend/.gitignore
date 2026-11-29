@@ -15,3 +15,5 @@ wheels/
 
 # Environment files
 .env
+
+.vscode

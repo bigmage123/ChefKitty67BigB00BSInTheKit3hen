@@ -28,6 +28,7 @@
 
 4. Создайте файл окружения:
    ```bash
+   cd app
    cp .env.template .env
    ```
 

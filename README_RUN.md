@@ -7,8 +7,8 @@
 ## Быстрый старт
 1. Клонируйте репозиторий и перейдите в него:
    ```bash
-   git clone https://github.com/octomors/ElijahAPI.git
-   cd ElijahAPI
+   git clone https://github.com/lubaaabul/ChefKitty67BigB00BSInTheKit3hen.git
+   cd ChefKitty67BigB00BSInTheKit3hen
    ```
 
 2. (Опционально) создайте виртуальное окружение:
@@ -28,13 +28,11 @@
 
 4. Создайте файл окружения:
    ```bash
-   cd app
+   cd backend
    cp .env.template .env
    ```
 
-5. Запустите приложение (команда выполняется из каталога `app`):
-   сначала попробуйте просто через запуск main.py, иначе:
-
+5. Запустите приложение (команда выполняется из каталога `backend/app`):
    ```bash
    cd app
    python -m uvicorn main:main_app --reload

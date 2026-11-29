@@ -1,8 +1,13 @@
+from pathlib import Path
+
 from pydantic import BaseModel
 from pydantic_settings import (
     BaseSettings,
     SettingsConfigDict,
 )
+
+
+BACKEND_DIR = Path(__file__).resolve().parents[2]
 
 
 class RunConfig(BaseModel):
@@ -38,7 +43,7 @@ class UrlPrefix(BaseModel):
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
-        env_file=(".env.template", ".env"),
+        env_file=(str(BACKEND_DIR / ".env.template"), str(BACKEND_DIR / ".env")),
         case_sensitive=False,
         env_nested_delimiter="__",
         env_prefix="APP_CONFIG__",

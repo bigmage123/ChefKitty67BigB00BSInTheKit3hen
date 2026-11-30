@@ -44,8 +44,8 @@ class EmailConfig(BaseModel):
     use_ssl: bool = False
     from_email: str = ""
     from_name: str = "ChefKitty"
-    verification_url: str = "http://localhost:8000/api/auth/verify"
-    reset_password_url: str = "http://localhost:8000/api/auth/reset-password"
+    verification_url: str = "http://localhost:5173/verify-email"
+    reset_password_url: str = "http://localhost:5173/reset-password"
 
 
 class UrlPrefix(BaseModel):

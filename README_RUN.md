@@ -78,8 +78,8 @@ APP_CONFIG__EMAIL__USE_TLS=True
 APP_CONFIG__EMAIL__USE_SSL=False
 APP_CONFIG__EMAIL__FROM_EMAIL=sender@example.com
 APP_CONFIG__EMAIL__FROM_NAME=ChefKitty
-APP_CONFIG__EMAIL__VERIFICATION_URL=http://localhost:8000/api/auth/verify
-APP_CONFIG__EMAIL__RESET_PASSWORD_URL=http://localhost:8000/api/auth/reset-password
+APP_CONFIG__EMAIL__VERIFICATION_URL=http://localhost:5173/verify-email
+APP_CONFIG__EMAIL__RESET_PASSWORD_URL=http://localhost:5173/reset-password
 ```
 
 При успешной регистрации автоматически отправляется письмо с токеном подтверждения. До подтверждения email вход через `/api/auth/login` запрещён.

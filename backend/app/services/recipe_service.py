@@ -4,7 +4,7 @@ from typing import List, Optional, Dict, Any
 from models import Recipe, Cuisine, Allergen, RecipeAllergen, RecipeIngredient, Ingredient, User
 from queries import RecipeQueries, IngredientQueries
 from schemas import RecipeResponse
-from fastapi_pagination.ext.sqlalchemy import paginate as apaginate
+from fastapi_pagination.ext.sqlalchemy import apaginate
 
 
 class RecipeService:

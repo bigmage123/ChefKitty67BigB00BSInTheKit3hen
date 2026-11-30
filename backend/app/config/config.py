@@ -1,8 +1,13 @@
+from pathlib import Path
+
 from pydantic import BaseModel
 from pydantic_settings import (
     BaseSettings,
     SettingsConfigDict,
 )
+
+
+BACKEND_DIR = Path(__file__).resolve().parents[2]
 
 
 class RunConfig(BaseModel):
@@ -29,6 +34,20 @@ class AuthConfig(BaseModel):
     cookie_samesite: str = "lax"
 
 
+class EmailConfig(BaseModel):
+    enabled: bool = False
+    host: str = ""
+    port: int = 587
+    username: str = ""
+    password: str = ""
+    use_tls: bool = True
+    use_ssl: bool = False
+    from_email: str = ""
+    from_name: str = "ChefKitty"
+    verification_url: str = "http://localhost:8000/api/auth/verify"
+    reset_password_url: str = "http://localhost:8000/api/auth/reset-password"
+
+
 class UrlPrefix(BaseModel):
     prefix: str = "/api"
     auth: str = "/auth"
@@ -38,7 +57,7 @@ class UrlPrefix(BaseModel):
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
-        env_file=(".env.template", ".env"),
+        env_file=(str(BACKEND_DIR / ".env.template"), str(BACKEND_DIR / ".env")),
         case_sensitive=False,
         env_nested_delimiter="__",
         env_prefix="APP_CONFIG__",
@@ -48,6 +67,7 @@ class Settings(BaseSettings):
     db: DatabaseConfig
     access_token: AccessTokenConfig = AccessTokenConfig()
     auth: AuthConfig = AuthConfig()
+    email: EmailConfig = EmailConfig()
 
 
 settings = Settings()

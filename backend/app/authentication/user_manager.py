@@ -8,6 +8,10 @@ from fastapi_users import (
 
 from config import settings
 from models import User
+from authentication.email import (
+    send_password_reset_email,
+    send_verification_email,
+)
 
 if TYPE_CHECKING:
     from fastapi import Request
@@ -24,10 +28,8 @@ class UserManager(IntegerIDMixin, BaseUserManager[User, int]):
         user: User,
         request: Optional["Request"] = None,
     ):
-        log.warning(
-            "User %r has registered.",
-            user.id,
-        )
+        log.info("User %r has registered.", user.id)
+        await self.request_verify(user, request)
 
     async def on_after_request_verify(
         self,
@@ -35,11 +37,11 @@ class UserManager(IntegerIDMixin, BaseUserManager[User, int]):
         token: str,
         request: Optional["Request"] = None,
     ):
-        log.warning(
-            "Verification requested for user %r. Verification token: %r",
-            user.id,
-            token,
-        )
+        try:
+            await send_verification_email(user.email, token)
+            log.info("Verification email sent to %r", user.email)
+        except Exception as exc:
+            log.exception("Could not send verification email to %r: %s", user.email, exc)
 
     async def on_after_forgot_password(
         self,
@@ -47,8 +49,8 @@ class UserManager(IntegerIDMixin, BaseUserManager[User, int]):
         token: str,
         request: Optional["Request"] = None,
     ):
-        log.warning(
-            "User %r has forgot their password. Reset token: %r",
-            user.id,
-            token,
-        )
+        try:
+            await send_password_reset_email(user.email, token)
+            log.info("Password reset email sent to %r", user.email)
+        except Exception as exc:
+            log.exception("Could not send password reset email to %r: %s", user.email, exc)

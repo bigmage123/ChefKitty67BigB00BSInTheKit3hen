@@ -13,7 +13,9 @@ wheels/
 *.sqlite
 *.db
 
-# Environment files
+# Local environment files
 .env
+.env.*
+!.env.template
 
 .vscode

@@ -1,7 +1,8 @@
 <script setup>
 import { onMounted, onUnmounted } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
-import { isAuthenticated, isAdmin, logout } from '../auth'
+import { isAuthenticated, isAdmin, signOut } from '../auth'
+import { showNotice } from '../notice'
 
 const props = defineProps({ open: Boolean })
 const emit = defineEmits(['close'])
@@ -13,10 +14,11 @@ function onKeydown(e) {
 onMounted(() => document.addEventListener('keydown', onKeydown))
 onUnmounted(() => document.removeEventListener('keydown', onKeydown))
 
-function handleLogout() {
-  logout()
+async function handleLogout() {
+  await signOut()
   emit('close')
-  router.push('/')
+  showNotice('Вы вышли из аккаунта')
+  router.push('/login')
 }
 </script>
 

@@ -11,15 +11,12 @@ const email = ref('')
 const password = ref('')
 const showPassword = ref(false)
 const loading = ref(false)
+const unverified = ref(false) // true, если email ещё не подтверждён
 const errors = reactive({ email: '', password: '', form: '' })
 
 function errorMessage(e) {
   if (e instanceof ApiError) {
-    if (e.status === 400) {
-      return e.detail === 'LOGIN_USER_NOT_VERIFIED'
-        ? 'Email не подтверждён. Проверьте почту.'
-        : 'Неверный email или пароль.'
-    }
+    if (e.status === 400 || e.status === 401) return 'Неверный email или пароль.'
     if (e.status === 422) return 'Проверьте правильность введённого email.'
   }
   return 'Не удалось войти. Проверьте, что бэкенд запущен, и попробуйте ещё раз.'
@@ -29,6 +26,7 @@ async function onSubmit() {
   errors.email = email.value.trim() ? '' : 'Укажите email'
   errors.password = password.value ? '' : 'Введите пароль'
   errors.form = ''
+  unverified.value = false
   if (errors.email || errors.password) return
 
   loading.value = true
@@ -39,7 +37,11 @@ async function onSubmit() {
     const target = typeof r === 'string' && r.startsWith('/') && !r.startsWith('//') ? r : '/'
     router.push(target)
   } catch (e) {
-    errors.form = errorMessage(e)
+    if (e instanceof ApiError && (e.status === 403 || e.detail === 'LOGIN_USER_NOT_VERIFIED')) {
+      unverified.value = true
+    } else {
+      errors.form = errorMessage(e)
+    }
   } finally {
     loading.value = false
   }
@@ -97,6 +99,14 @@ async function onSubmit() {
         </div>
 
         <p v-if="errors.form" class="form-error" role="alert">{{ errors.form }}</p>
+
+        <p v-if="unverified" class="form-error" role="alert">
+          Email не подтверждён. Проверьте почту или
+          <RouterLink
+            :to="{ path: '/resend-verification', query: { email: email.trim() } }"
+            class="inline-link"
+          >отправьте письмо повторно</RouterLink>.
+        </p>
 
         <button class="btn submit-btn" type="submit" :disabled="loading">
           {{ loading ? 'Входим…' : 'Войти' }}
@@ -189,6 +199,8 @@ async function onSubmit() {
 
 .field-error,
 .form-error { color: #ffb59e; font-size: 0.95rem; font-weight: 600; }
+.inline-link { text-decoration: underline; }
+.inline-link:hover { opacity: 0.85; }
 
 .submit-btn {
   width: 100%;

@@ -71,10 +71,14 @@ async function onSubmit() {
 
       <!-- Сообщение после успешной регистрации -->
       <div v-if="done" class="auth-done">
-        <p class="done-title">Аккаунт создан!</p>
+        <p class="done-title">Регистрация завершена</p>
         <p>
-          Мы отправили письмо со ссылкой для подтверждения на адрес <strong>{{ email }}</strong>.
-          После подтверждения вы сможете войти.
+          Проверьте почту и подтвердите email: мы отправили письмо со ссылкой на адрес
+          <strong>{{ email.trim() }}</strong>. Войти можно будет после подтверждения.
+        </p>
+        <p class="done-small">
+          Письмо не пришло?
+          <RouterLink :to="{ path: '/resend-verification', query: { email: email.trim() } }">Отправить ещё раз</RouterLink>
         </p>
         <RouterLink to="/login" class="btn submit-btn">Перейти ко входу</RouterLink>
       </div>
@@ -283,6 +287,9 @@ async function onSubmit() {
   font-size: 1.1rem;
 }
 .done-title { font-family: var(--font-head); font-size: 1.6rem; font-weight: 700; }
+.done-small { font-size: 1rem; }
+.done-small a { text-decoration: underline; }
+.done-small a:hover { opacity: 0.85; }
 .auth-done strong { overflow-wrap: anywhere; }
 
 .auth-footer {

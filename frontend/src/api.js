@@ -8,6 +8,12 @@ export class ApiError extends Error {
   }
 }
 
+// Что делать, если сервер сказал «токен недействителен» (задаётся в main.js)
+let unauthorizedHandler = null
+export function setUnauthorizedHandler(fn) {
+  unauthorizedHandler = fn
+}
+
 function buildQuery(params = {}) {
   const qs = new URLSearchParams()
   for (const [key, value] of Object.entries(params)) {
@@ -21,18 +27,37 @@ function buildQuery(params = {}) {
   return s ? `?${s}` : ''
 }
 
-export async function api(path, { method = 'GET', params, body } = {}) {
+export async function api(path, { method = 'GET', params, body, form, skipAuthRedirect = false } = {}) {
+  const hadToken = !!auth.token
   const headers = {}
   if (auth.token) headers.Authorization = `Bearer ${auth.token}`
-  if (body !== undefined) headers['Content-Type'] = 'application/json'
+
+  let requestBody
+  if (form !== undefined) {
+    // Форма (нужна только для логина): поля через &, как в адресной строке
+    headers['Content-Type'] = 'application/x-www-form-urlencoded'
+    requestBody = new URLSearchParams(form).toString()
+  } else if (body !== undefined) {
+    headers['Content-Type'] = 'application/json'
+    requestBody = JSON.stringify(body)
+  }
 
   const response = await fetch(`/api${path}${buildQuery(params)}`, {
     method,
     headers,
-    body: body !== undefined ? JSON.stringify(body) : undefined,
+    body: requestBody,
   })
 
   if (!response.ok) {
+    if (
+      response.status === 401 &&
+      hadToken &&
+      !skipAuthRedirect &&
+      path !== '/auth/login' &&
+      unauthorizedHandler
+    ) {
+      unauthorizedHandler()
+    }
     let detail = null
     try {
       detail = (await response.json()).detail

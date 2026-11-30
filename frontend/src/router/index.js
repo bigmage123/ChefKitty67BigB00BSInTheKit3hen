@@ -1,11 +1,48 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import HomeView from '../views/HomeView.vue'
+import LoginView from '../views/LoginView.vue'
+import RegisterView from '../views/RegisterView.vue'
+import PlaceholderView from '../views/PlaceholderView.vue'
+import NotFoundView from '../views/NotFoundView.vue'
+import { isAuthenticated, isAdmin } from '../auth'
+import { showNotice } from '../notice'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
     { path: '/', name: 'home', component: HomeView },
+
+    { path: '/login', name: 'login', component: LoginView, meta: { hideMenu: true, guestOnly: true } },
+    { path: '/register', name: 'register', component: RegisterView, meta: { hideMenu: true, guestOnly: true } },
+
+    // Временные заглушки: будем заменять настоящими страницами по одной
+    { path: '/forgot-password', component: PlaceholderView, meta: { title: 'Восстановление пароля', hideMenu: true, guestOnly: true } },
+    { path: '/profile', component: PlaceholderView, meta: { title: 'Мой профиль', requiresAuth: true } },
+    { path: '/recipes/new', component: PlaceholderView, meta: { title: 'Создать рецепт', requiresAuth: true } },
+    { path: '/recipes/:id', component: PlaceholderView, meta: { title: 'Страница рецепта' } },
+    { path: '/diet', component: PlaceholderView, meta: { title: 'Рацион с ИИ', requiresAuth: true } },
+    { path: '/admin', component: PlaceholderView, meta: { title: 'Администрирование', requiresAuth: true, requiresAdmin: true } },
+
+    // Любой другой адрес — страница 404
+    { path: '/:pathMatch(.*)*', name: 'not-found', component: NotFoundView },
   ],
+})
+
+// «Охранник»: срабатывает перед каждым переходом на страницу
+router.beforeEach((to) => {
+  // Гость на закрытой странице -> на вход, а после входа вернём его обратно
+  if (to.meta.requiresAuth && !isAuthenticated.value) {
+    return { name: 'login', query: { redirect: to.fullPath } }
+  }
+  // Вошедший, но не администратор, на странице администратора -> на главную
+  if (to.meta.requiresAdmin && !isAdmin.value) {
+    showNotice('Недостаточно прав доступа')
+    return { path: '/' }
+  }
+  // Вошедшему не нужны страницы входа и регистрации
+  if (to.meta.guestOnly && isAuthenticated.value) {
+    return { path: '/' }
+  }
 })
 
 export default router

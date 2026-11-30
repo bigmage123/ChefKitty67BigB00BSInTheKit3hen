@@ -2,7 +2,10 @@
 import { RouterLink } from 'vue-router'
 import { isAuthenticated, userName } from '../auth'
 
-defineProps({ menuOpen: Boolean })
+defineProps({
+  menuOpen: Boolean,
+  hideMenu: Boolean,
+})
 defineEmits(['open-menu'])
 </script>
 
@@ -11,6 +14,7 @@ defineEmits(['open-menu'])
     <div class="header-inner">
       <div class="header-left">
         <button
+          v-if="!hideMenu"
           class="burger"
           type="button"
           aria-label="Открыть меню"

@@ -409,5 +409,5 @@ function leave() {
 
 /* Отмена (красная) рядом с подтверждением (зелёная) */
 .form-actions { display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: 0.5rem; }
-.form-actions .btn { min-width: 9rem; border: 2px solid rgba(252, 251, 247, 0.35); }
+.form-actions .btn { min-width: 9rem; border: 2px solid rgba(71, 42, 17, 0.166); }
 </style>

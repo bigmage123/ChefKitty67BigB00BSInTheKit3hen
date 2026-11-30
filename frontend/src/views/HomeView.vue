@@ -295,9 +295,10 @@ onUnmounted(() => document.removeEventListener('click', onDocumentClick))
 
 /* Приветственная карточка */
 .welcome {
-  background: var(--green-light);
+  background: var(--form-bg);
   border-radius: var(--radius-block);
   padding: 2.25rem 2.75rem;
+  color: var(--offwhite);
 }
 .welcome h1 { font-size: 2.3rem; margin-bottom: 1.1rem; }
 .welcome p { max-width: 48rem; margin-bottom: 0.75rem; font-size: 1.1rem; }

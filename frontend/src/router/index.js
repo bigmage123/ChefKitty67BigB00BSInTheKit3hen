@@ -2,6 +2,9 @@ import { createRouter, createWebHistory } from 'vue-router'
 import HomeView from '../views/HomeView.vue'
 import LoginView from '../views/LoginView.vue'
 import RegisterView from '../views/RegisterView.vue'
+import RecipeView from '../views/RecipeView.vue'
+import RecipeCreateView from '../views/RecipeCreateView.vue'
+import RecipeEditView from '../views/RecipeEditView.vue'
 import PlaceholderView from '../views/PlaceholderView.vue'
 import NotFoundView from '../views/NotFoundView.vue'
 import { isAuthenticated, isAdmin } from '../auth'
@@ -15,11 +18,13 @@ const router = createRouter({
     { path: '/login', name: 'login', component: LoginView, meta: { hideMenu: true, guestOnly: true } },
     { path: '/register', name: 'register', component: RegisterView, meta: { hideMenu: true, guestOnly: true } },
 
+    { path: '/recipes/new', name: 'recipe-new', component: RecipeCreateView, meta: { requiresAuth: true } },
+    { path: '/recipes/:id/edit', name: 'recipe-edit', component: RecipeEditView, meta: { requiresAuth: true } },
+    { path: '/recipes/:id', name: 'recipe', component: RecipeView },
+
     // Временные заглушки: будем заменять настоящими страницами по одной
     { path: '/forgot-password', component: PlaceholderView, meta: { title: 'Восстановление пароля', hideMenu: true, guestOnly: true } },
     { path: '/profile', component: PlaceholderView, meta: { title: 'Мой профиль', requiresAuth: true } },
-    { path: '/recipes/new', component: PlaceholderView, meta: { title: 'Создать рецепт', requiresAuth: true } },
-    { path: '/recipes/:id', component: PlaceholderView, meta: { title: 'Страница рецепта' } },
     { path: '/diet', component: PlaceholderView, meta: { title: 'Рацион с ИИ', requiresAuth: true } },
     { path: '/admin', component: PlaceholderView, meta: { title: 'Администрирование', requiresAuth: true, requiresAdmin: true } },
 

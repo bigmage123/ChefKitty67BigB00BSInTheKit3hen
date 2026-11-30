@@ -7,7 +7,7 @@ import { RouterLink } from 'vue-router'
     <section class="nf-card">
       <p class="nf-code">404</p>
       <h1>Такой страницы нет</h1>
-      <p>Возможно, адрес введён с ошибкой, а рецепт мог быть удалён. Мурзик всё обыскал, но ничего не нашёл :(</p>
+      <p>Возможно, адрес введён с ошибкой, или элемент был удалён. Мурзик всё обыскал, но ничего не нашёл :(</p>
       <RouterLink to="/" class="btn btn-neutral">На главную</RouterLink>
     </section>
   </main>

@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from pydantic_settings import (
     BaseSettings,
     SettingsConfigDict,
@@ -48,6 +48,13 @@ class EmailConfig(BaseModel):
     reset_password_url: str = "http://localhost:5173/reset-password"
 
 
+class OpenRouterConfig(BaseModel):
+    api_key: str = ""
+    model: str = "openrouter/free"
+    base_url: str = "https://openrouter.ai/api/v1"
+    timeout_seconds: float = Field(60, gt=0)
+
+
 class UrlPrefix(BaseModel):
     prefix: str = "/api"
     auth: str = "/auth"
@@ -68,6 +75,7 @@ class Settings(BaseSettings):
     access_token: AccessTokenConfig = AccessTokenConfig()
     auth: AuthConfig = AuthConfig()
     email: EmailConfig = EmailConfig()
+    openrouter: OpenRouterConfig = OpenRouterConfig()
 
 
 settings = Settings()

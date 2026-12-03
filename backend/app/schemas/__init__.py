@@ -15,6 +15,8 @@ __all__ = (
     "IngredientCreate",
     "IngredientUpdate",
     "IngredientResponse",
+    "MealPlanRequest",
+    "Meal",
 )
 
 from .recipe import RecipeBase, RecipeCreate, RecipeUpdate, RecipeResponse
@@ -26,3 +28,4 @@ from .ingredient import (
     IngredientUpdate,
     IngredientResponse,
 )
+from .meal_plan import MealPlanRequest, Meal

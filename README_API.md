@@ -119,6 +119,7 @@ username=user@example.com&password=password123
 ```
 
 ### Эндпоинты
+- `GET /api/users/` — список пользователей (только superuser; query: `skip` по умолчанию `0`, `limit` по умолчанию `100`; ответ — массив `UserRead`)
 - `GET /api/users/me` — получить текущего пользователя (требуется токен)
 - `PATCH /api/users/me` — обновить текущего пользователя (требуется токен)
 - `GET /api/users/{id}` — получить пользователя по ID (**только superuser**)

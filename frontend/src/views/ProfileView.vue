@@ -256,7 +256,7 @@ async function handleLogout() {
 }
 
 /* Выход */
-.logout-btn { align-self: center; padding: 0.8rem 2.5rem; }
+.logout-btn { align-self: center; padding: 0.8rem 2.5rem; width: 40%; }
 .logout-btn .icon { width: 1.2rem; height: 1.2rem; }
 
 .state {

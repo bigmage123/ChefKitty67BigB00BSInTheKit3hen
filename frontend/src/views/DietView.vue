@@ -153,7 +153,7 @@ async function generate() {
   result.value = null
   startTimer()
   try {
-    const data = await api('/meal-plans/generate', { method: 'POST', body })
+    const data = await api('/meal-plans/generate', { method: 'POST', body, timeout: 90000 })
     if (current !== requestId) return
     if (!Array.isArray(data)) {
       error.value = errorText(new ApiError(502, null))
@@ -311,7 +311,7 @@ const dayMeals = computed(() => {
         </div>
 
         <div v-else-if="error" class="r-state r-error">
-          <p class="r-title">Не получилось</p>
+          <p class="r-title">Не получилось :(</p>
           <p>{{ error }}</p>
           <button class="btn btn-neutral" type="button" @click="generate">Попробовать снова</button>
         </div>
@@ -423,8 +423,17 @@ const dayMeals = computed(() => {
   background: var(--offwhite) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none' stroke='%23401f1a' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 1.1rem center;
 }
 
-/* Аллергены: кнопки-галочки (как в форме рецепта, но карамельные) */
-.pills { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+/* Аллергены */
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  max-height: 8.3rem;          /* примерно 3 ряда капсул, дальше скролл */
+  overflow-y: auto;
+  padding: 3px 0.5rem 3px 3px; /* запас, чтобы рамка и обводка фокуса не обрезались, и чтобы скролл не налезал на капсулы */
+  scrollbar-width: thin;
+  scrollbar-color: var(--caramel-dark) transparent;
+}
 .pill {
   position: relative;
   display: inline-flex;

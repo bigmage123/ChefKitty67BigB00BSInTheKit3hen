@@ -83,3 +83,9 @@ svg { flex-shrink: 0; }
   padding: 0.5rem 0.75rem; border-radius: var(--radius-btn);
 }
 .btn-link:hover { background: rgba(64, 31, 26, 0.08); }
+
+/* Убираем встроенные значки браузера в полях пароля */
+input::-ms-reveal,
+input::-ms-clear {
+  display: none;
+}

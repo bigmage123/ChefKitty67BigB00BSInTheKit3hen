@@ -385,7 +385,16 @@ function leave() {
 .difficulty-text { margin-left: 0.5rem; font-weight: 600; }
 
 /* Аллергены: кнопки-галочки */
-.pills { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  max-height: 8.7rem;          /* примерно 3 ряда капсул, дальше скролл */
+  overflow-y: auto;
+  padding: 3px 0.5rem 3px 3px; /* запас, чтобы рамка и обводка фокуса не обрезались, и чтобы скролл не налезал на капсулы */
+  scrollbar-width: thin;
+  scrollbar-color: var(--orange) transparent;
+}
 .pill {
   position: relative;
   display: inline-flex;

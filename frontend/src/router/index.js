@@ -11,7 +11,7 @@ import RecipeCreateView from '../views/RecipeCreateView.vue'
 import RecipeEditView from '../views/RecipeEditView.vue'
 import ProfileView from '../views/ProfileView.vue'
 import AdminView from '../views/AdminView.vue'
-import PlaceholderView from '../views/PlaceholderView.vue'
+import DietView from '../views/DietView.vue'
 import NotFoundView from '../views/NotFoundView.vue'
 import { isAuthenticated, isAdmin } from '../auth'
 import { showNotice } from '../notice'
@@ -39,8 +39,8 @@ const router = createRouter({
     // Администрирование: /admin (выбор раздела) и /admin/<раздел>
     { path: '/admin/:section?', name: 'admin', component: AdminView, meta: { requiresAuth: true, requiresAdmin: true } },
 
-    // Временная заглушка: заменим настоящей страницей, когда будут детали от бэкенда
-    { path: '/diet', component: PlaceholderView, meta: { title: 'Рацион с ИИ', requiresAuth: true } },
+    // Рацион с ИИ
+    { path: '/diet', name: 'diet', component: DietView, meta: { requiresAuth: true } },
 
     // Любой другой адрес — страница 404
     { path: '/:pathMatch(.*)*', name: 'not-found', component: NotFoundView },

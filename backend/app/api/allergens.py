@@ -1,7 +1,8 @@
-from models import db_helper
+from models import db_helper, User
 from schemas import AllergenCreate, AllergenUpdate, AllergenResponse
 from repositories import AllergenRepository
 from queries import AllergenQueries
+from authentication.fastapi_users import current_active_superuser
 from fastapi import APIRouter, HTTPException, status, Depends
 from typing import List
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -15,7 +16,9 @@ router = APIRouter(
 # Create Allergen
 @router.post("/", response_model=AllergenResponse, status_code=status.HTTP_201_CREATED)
 async def create_allergen(
-    allergen: AllergenCreate, session: AsyncSession = Depends(db_helper.session_getter)
+    allergen: AllergenCreate,
+    session: AsyncSession = Depends(db_helper.session_getter),
+    _: User = Depends(current_active_superuser),
 ):
     repository = AllergenRepository(session)
     return await repository.create(allergen)
@@ -50,6 +53,7 @@ async def update_allergen(
     allergen_id: int,
     allergen_update: AllergenUpdate,
     session: AsyncSession = Depends(db_helper.session_getter),
+    _: User = Depends(current_active_superuser),
 ):
     queries = AllergenQueries(session)
     allergen = await queries.get_by_id(allergen_id)
@@ -63,7 +67,9 @@ async def update_allergen(
 # Delete Allergen
 @router.delete("/{allergen_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_allergen(
-    allergen_id: int, session: AsyncSession = Depends(db_helper.session_getter)
+    allergen_id: int,
+    session: AsyncSession = Depends(db_helper.session_getter),
+    _: User = Depends(current_active_superuser),
 ):
     queries = AllergenQueries(session)
     allergen = await queries.get_by_id(allergen_id)

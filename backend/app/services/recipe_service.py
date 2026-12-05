@@ -192,7 +192,11 @@ class RecipeService:
                 "id": author.id,
                 "first_name": author.first_name,
                 "last_name": author.last_name,
-            } if author else None,
+            } if author else {
+                "id": 0,
+                "first_name": "Удаленный",
+                "last_name": "юзер",
+            },
             "allergens": [{"id": a.id, "name": a.name} for a in allergens],
             "ingredients": ingredients,
         }
@@ -227,7 +231,11 @@ class RecipeService:
                 "id": author.id,
                 "first_name": author.first_name,
                 "last_name": author.last_name,
-            } if author else None
+            } if author else {
+                "id": 0,
+                "first_name": "Удаленный",
+                "last_name": "юзер",
+            }
 
         if "allergens" in includes:
             allergen_links_result = await self.session.execute(

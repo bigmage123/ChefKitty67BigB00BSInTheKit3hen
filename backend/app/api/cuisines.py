@@ -1,10 +1,11 @@
-from models import db_helper
+from models import db_helper, User
 from schemas import CuisineCreate, CuisineUpdate, CuisineResponse
 from repositories import CuisineRepository
 from queries import CuisineQueries
 from fastapi import APIRouter, HTTPException, status, Depends
 from typing import List
 from sqlalchemy.ext.asyncio import AsyncSession
+from authentication.fastapi_users import current_active_superuser
 
 router = APIRouter(
     tags=["Cuisines"],
@@ -15,7 +16,9 @@ router = APIRouter(
 # Create Cuisine
 @router.post("/", response_model=CuisineResponse, status_code=status.HTTP_201_CREATED)
 async def create_cuisine(
-    cuisine: CuisineCreate, session: AsyncSession = Depends(db_helper.session_getter)
+    cuisine: CuisineCreate,
+    session: AsyncSession = Depends(db_helper.session_getter),
+    _: User = Depends(current_active_superuser),
 ):
     repository = CuisineRepository(session)
     return await repository.create(cuisine)
@@ -50,12 +53,13 @@ async def update_cuisine(
     cuisine_id: int,
     cuisine_update: CuisineUpdate,
     session: AsyncSession = Depends(db_helper.session_getter),
+    _: User = Depends(current_active_superuser),
 ):
     queries = CuisineQueries(session)
     cuisine = await queries.get_by_id(cuisine_id)
     if not cuisine:
         raise HTTPException(status_code=404, detail="Cuisine not found")
-    
+
     repository = CuisineRepository(session)
     return await repository.update(cuisine_id, cuisine_update)
 
@@ -63,13 +67,15 @@ async def update_cuisine(
 # Delete Cuisine
 @router.delete("/{cuisine_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_cuisine(
-    cuisine_id: int, session: AsyncSession = Depends(db_helper.session_getter)
+    cuisine_id: int,
+    session: AsyncSession = Depends(db_helper.session_getter),
+    _: User = Depends(current_active_superuser),
 ):
     queries = CuisineQueries(session)
     cuisine = await queries.get_by_id(cuisine_id)
     if not cuisine:
         raise HTTPException(status_code=404, detail="Cuisine not found")
-    
+
     repository = CuisineRepository(session)
     await repository.delete(cuisine_id)
     return

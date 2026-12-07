@@ -15,5 +15,7 @@ jobs:
       - uses: astral-sh/setup-uv@v5
       - name: Install backend dependencies
         run: uv sync --project backend --locked --dev
-      - name: Run backend tests
-        run: uv run --project backend pytest backend/tests -v
+      - name: Run backend tests with coverage
+        run: |
+          uv run --project backend --with coverage python -m coverage run --data-file="${RUNNER_TEMP}/chefkitty-coverage" --source=backend/app -m pytest backend/tests -v
+          uv run --project backend --with coverage python -m coverage report --data-file="${RUNNER_TEMP}/chefkitty-coverage" --fail-under=70

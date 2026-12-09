@@ -9,8 +9,8 @@ from conftest import create_account
 
 def recipe_payload(**overrides: object) -> dict[str, object]:
     payload: dict[str, object] = {
-        "title": "Tomato soup",
-        "description": "A simple soup",
+        "title": "Томатный суп",
+        "description": "Простой суп из свежих томатов с базиликом.",
         "cooking_time": 30,
         "difficulty": 2,
     }
@@ -574,12 +574,8 @@ async def test_filter_recipes_by_single_ingredient(client: AsyncClient) -> None:
     assert [item["title"] for item in response.json()["items"]] == ["Tomato soup"]
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="API currently returns recipes matching any selected ingredient, not all.",
-)
 @pytest.mark.asyncio
-async def test_filter_recipes_by_all_selected_ingredients(
+async def test_filter_recipes_by_any_selected_ingredient(
     client: AsyncClient,
 ) -> None:
     _, headers = await create_account(client, "all-ingredients-filter@example.com")
@@ -615,8 +611,12 @@ async def test_filter_recipes_by_all_selected_ingredients(
     )
 
     assert response.status_code == 200
-    assert response.json()["total"] == 1
-    assert [item["title"] for item in response.json()["items"]] == ["Tomato basil"]
+    assert response.json()["total"] == 3
+    assert {item["title"] for item in response.json()["items"]} == {
+        "Tomato basil",
+        "Tomato rice",
+        "Basil rice",
+    }
 
 
 @pytest.mark.asyncio

@@ -1,0 +1,65 @@
+name: Deploy to Vercel
+
+on:
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: Deploy production projects
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push'
+    runs-on: ubuntu-latest
+    env:
+      # Add VERCEL_TOKEN as a GitHub Actions secret when ready.
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_FRONTEND_PROJECT_ID: ${{ secrets.VERCEL_FRONTEND_PROJECT_ID }}
+      VERCEL_BACKEND_PROJECT_ID: ${{ secrets.VERCEL_BACKEND_PROJECT_ID }}
+      APP_CONFIG__DB__URL: ${{ secrets.APP_CONFIG__DB__URL }}
+
+    steps:
+      - name: Checkout tested commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Deploy frontend
+        if: env.VERCEL_TOKEN != '' && env.VERCEL_ORG_ID != '' && env.VERCEL_FRONTEND_PROJECT_ID != ''
+        working-directory: frontend
+        run: >-
+          npx --yes vercel@latest deploy --prod --yes
+          --token "$VERCEL_TOKEN"
+          --scope "$VERCEL_ORG_ID"
+          --project "$VERCEL_FRONTEND_PROJECT_ID"
+
+      - name: Deploy backend
+        if: env.VERCEL_TOKEN != '' && env.VERCEL_ORG_ID != '' && env.VERCEL_BACKEND_PROJECT_ID != '' && env.APP_CONFIG__DB__URL != ''
+        working-directory: backend
+        run: >-
+          npx --yes vercel@latest deploy --prod --yes
+          --token "$VERCEL_TOKEN"
+          --scope "$VERCEL_ORG_ID"
+          --project "$VERCEL_BACKEND_PROJECT_ID"
+          --env "APP_CONFIG__DB__URL=$APP_CONFIG__DB__URL"
+
+      - name: Report missing Vercel configuration
+        if: >-
+          env.VERCEL_TOKEN == '' ||
+          env.VERCEL_ORG_ID == '' ||
+          env.VERCEL_FRONTEND_PROJECT_ID == '' ||
+          env.VERCEL_BACKEND_PROJECT_ID == '' ||
+          env.APP_CONFIG__DB__URL == ''
+        run: |
+          echo "Vercel deployment skipped where required configuration is missing. Configure VERCEL_TOKEN, VERCEL_ORG_ID, VERCEL_FRONTEND_PROJECT_ID, VERCEL_BACKEND_PROJECT_ID, and APP_CONFIG__DB__URL."

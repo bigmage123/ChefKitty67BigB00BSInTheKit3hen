@@ -26,3 +26,6 @@ dev = [
     "pytest>=8.4.1",
     "pytest-asyncio>=1.2.0",
 ]
+
+[tool.vercel]
+entrypoint = "app.main:main_app"

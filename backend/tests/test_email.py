@@ -31,14 +31,9 @@ async def test_verification_and_password_reset_emails_build_expected_messages(
     send_email = Mock()
     monkeypatch.setattr(email_service, "_send_email", send_email)
     monkeypatch.setattr(
-        settings.email,
-        "verification_url",
-        "https://example.test/verify",
-    )
-    monkeypatch.setattr(
-        settings.email,
-        "reset_password_url",
-        "https://example.test/reset",
+        settings.app,
+        "frontend_url",
+        "https://example.test",
     )
 
     await email_service.send_verification_email("user@example.test", "verify-token")
@@ -48,9 +43,12 @@ async def test_verification_and_password_reset_emails_build_expected_messages(
     verification_call = send_email.call_args_list[0].args
     reset_call = send_email.call_args_list[1].args
     assert verification_call[0] == "user@example.test"
-    assert "https://example.test/verify?token=verify-token" in verification_call[2]
+    assert (
+        "https://example.test/verify-email?token=verify-token"
+        in verification_call[2]
+    )
     assert reset_call[0] == "user@example.test"
-    assert "https://example.test/reset?token=reset-token" in reset_call[2]
+    assert "https://example.test/reset-password?token=reset-token" in reset_call[2]
 
 
 @pytest.mark.parametrize(

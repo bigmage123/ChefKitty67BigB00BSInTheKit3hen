@@ -43,7 +43,9 @@ def _send_email(to_email: str, subject: str, text: str, html: str) -> None:
 
 
 async def send_verification_email(to_email: str, token: str) -> None:
-    verification_url = _url_with_token(settings.email.verification_url, token)
+    verification_url = _url_with_token(
+        f"{settings.app.frontend_url.rstrip('/')}/verify-email", token
+    )
     text = (
         "Подтвердите ваш email для регистрации в ChefKitty:\n"
         f"{verification_url}\n\n"
@@ -74,7 +76,9 @@ async def send_verification_email(to_email: str, token: str) -> None:
 
 
 async def send_password_reset_email(to_email: str, token: str) -> None:
-    reset_url = _url_with_token(settings.email.reset_password_url, token)
+    reset_url = _url_with_token(
+        f"{settings.app.frontend_url.rstrip('/')}/reset-password", token
+    )
     text = (
         "Для сброса пароля ChefKitty откройте ссылку:\n"
         f"{reset_url}\n\n"

@@ -51,5 +51,5 @@ jobs:
       - name: Run backend tests with coverage
         working-directory: backend
         run: |
-          uv run --with coverage python -m coverage run --data-file="${RUNNER_TEMP}/chefkitty-coverage" --source=backend/app -m pytest backend/tests -v
+          uv run --with coverage python -m coverage run --data-file="${RUNNER_TEMP}/chefkitty-coverage" --source=app -m pytest tests -v
           uv run --with coverage python -m coverage report --data-file="${RUNNER_TEMP}/chefkitty-coverage" --fail-under=70

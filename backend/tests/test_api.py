@@ -9,8 +9,8 @@ from conftest import create_account
 
 def recipe_payload(**overrides: object) -> dict[str, object]:
     payload: dict[str, object] = {
-        "title": "Томатный суп",
-        "description": "Простой суп из свежих томатов с базиликом.",
+        "title": "Tomato soup",
+        "description": "A simple soup",
         "cooking_time": 30,
         "difficulty": 2,
     }

@@ -21,6 +21,8 @@ jobs:
       VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
       VERCEL_FRONTEND_PROJECT_ID: ${{ secrets.VERCEL_FRONTEND_PROJECT_ID }}
       VERCEL_BACKEND_PROJECT_ID: ${{ secrets.VERCEL_BACKEND_PROJECT_ID }}
+      VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL }}
+      APP_CONFIG_FRONTEND_URL: ${{ vars.APP_CONFIG_FRONTEND_URL }}
       APP_CONFIG_DB_URL: ${{ secrets.APP_CONFIG_DB_URL }}
       APP_CONFIG_ACCESS_TOKEN_JWT_SECRET: ${{ secrets.APP_CONFIG_ACCESS_TOKEN_JWT_SECRET }}
       APP_CONFIG_ACCESS_TOKEN_RESET_PASSWORD_TOKEN_SECRET: ${{ secrets.APP_CONFIG_ACCESS_TOKEN_RESET_PASSWORD_TOKEN_SECRET }}
@@ -42,18 +44,24 @@ jobs:
           node-version: "22"
 
       - name: Deploy frontend
-        if: env.VERCEL_TOKEN != '' && env.VERCEL_ORG_ID != '' && env.VERCEL_FRONTEND_PROJECT_ID != ''
+        if: >-
+          env.VERCEL_TOKEN != '' &&
+          env.VERCEL_ORG_ID != '' &&
+          env.VERCEL_FRONTEND_PROJECT_ID != '' &&
+          env.VITE_API_BASE_URL != ''
         working-directory: frontend
         run: >-
           npx --yes vercel@latest deploy --prod --yes
           --scope "$VERCEL_ORG_ID"
           --project "$VERCEL_FRONTEND_PROJECT_ID"
+          --build-env "VITE_API_BASE_URL=$VITE_API_BASE_URL"
 
       - name: Deploy backend
         if: >-
           env.VERCEL_TOKEN != '' &&
           env.VERCEL_ORG_ID != '' &&
           env.VERCEL_BACKEND_PROJECT_ID != '' &&
+          env.APP_CONFIG_FRONTEND_URL != '' &&
           env.APP_CONFIG_DB_URL != '' &&
           env.APP_CONFIG_ACCESS_TOKEN_JWT_SECRET != '' &&
           env.APP_CONFIG_ACCESS_TOKEN_RESET_PASSWORD_TOKEN_SECRET != '' &&
@@ -68,6 +76,7 @@ jobs:
             --scope "$VERCEL_ORG_ID" \
             --project "$VERCEL_BACKEND_PROJECT_ID" \
             --env "PYTHONPATH=app" \
+            --env "APP_CONFIG__APP__FRONTEND_URL=$APP_CONFIG_FRONTEND_URL" \
             --env "APP_CONFIG__DB__URL=$APP_CONFIG_DB_URL" \
             --env "APP_CONFIG__ACCESS_TOKEN__JWT_SECRET=$APP_CONFIG_ACCESS_TOKEN_JWT_SECRET" \
             --env "APP_CONFIG__ACCESS_TOKEN__RESET_PASSWORD_TOKEN_SECRET=$APP_CONFIG_ACCESS_TOKEN_RESET_PASSWORD_TOKEN_SECRET" \
@@ -84,6 +93,8 @@ jobs:
           env.VERCEL_ORG_ID == '' ||
           env.VERCEL_FRONTEND_PROJECT_ID == '' ||
           env.VERCEL_BACKEND_PROJECT_ID == '' ||
+          env.VITE_API_BASE_URL == '' ||
+          env.APP_CONFIG_FRONTEND_URL == '' ||
           env.APP_CONFIG_DB_URL == '' ||
           env.APP_CONFIG_ACCESS_TOKEN_JWT_SECRET == '' ||
           env.APP_CONFIG_ACCESS_TOKEN_RESET_PASSWORD_TOKEN_SECRET == '' ||
@@ -93,4 +104,5 @@ jobs:
           env.APP_CONFIG_EMAIL_USERNAME == '' ||
           env.APP_CONFIG_OPENROUTER_API_KEY == ''
         run: |
-          echo "Deployment skipped: one or more required GitHub Actions secrets are missing. Check the names used in this workflow."
+          echo "Deployment failed: one or more required GitHub Actions secrets or variables are missing." >&2
+          exit 1

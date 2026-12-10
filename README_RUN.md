@@ -99,5 +99,3 @@ APP_CONFIG__DB__URL=postgresql+asyncpg://user:password@localhost:5432/elijahapi
   ```bash
   black --check --target-version py312 .
   ```
-
-> В проекте нет настроенных тестов, поэтому отдельной команды для запуска тестового набора нет.

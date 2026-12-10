@@ -1,5 +1,7 @@
 import { auth } from './auth'
 
+const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '/api').replace(/\/+$/, '')
+
 export class ApiError extends Error {
   constructor(status, detail) {
     super(typeof detail === 'string' ? detail : 'Ошибка запроса')
@@ -53,7 +55,7 @@ export async function api(
 
   let response
   try {
-    response = await fetch(`/api${path}${buildQuery(params)}`, {
+    response = await fetch(`${API_BASE_URL}${path}${buildQuery(params)}`, {
       method,
       headers,
       body: requestBody,

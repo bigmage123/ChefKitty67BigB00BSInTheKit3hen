@@ -24,8 +24,13 @@ class DatabaseConfig(BaseModel):
 
 class AccessTokenConfig(BaseModel):
     lifetime_seconds: int = 3600
-    reset_password_token_secret: str = "RESET_PASSWORD_SECRET"
-    verification_token_secret: str = "VERIFICATION_SECRET"
+    jwt_secret: str
+    reset_password_token_secret: str
+    verification_token_secret: str
+
+
+class AppConfig(BaseModel):
+    frontend_url: str = "http://localhost:5173"
 
 
 class AuthConfig(BaseModel):
@@ -44,8 +49,6 @@ class EmailConfig(BaseModel):
     use_ssl: bool = False
     from_email: str = ""
     from_name: str = "ChefKitty"
-    verification_url: str = "http://localhost:5173/verify-email"
-    reset_password_url: str = "http://localhost:5173/reset-password"
 
 
 class OpenRouterConfig(BaseModel):
@@ -70,9 +73,10 @@ class Settings(BaseSettings):
         env_prefix="APP_CONFIG__",
     )
     run: RunConfig = RunConfig()
+    app: AppConfig = AppConfig()
     url: UrlPrefix = UrlPrefix()
     db: DatabaseConfig
-    access_token: AccessTokenConfig = AccessTokenConfig()
+    access_token: AccessTokenConfig
     auth: AuthConfig = AuthConfig()
     email: EmailConfig = EmailConfig()
     openrouter: OpenRouterConfig = OpenRouterConfig()

@@ -14,6 +14,13 @@ sys.path.insert(0, str(BACKEND / "app"))
 os.environ["APP_CONFIG__DB__URL"] = "sqlite+aiosqlite://"
 os.environ["APP_CONFIG__DB__ECHO"] = "false"
 os.environ["APP_CONFIG__EMAIL__ENABLED"] = "false"
+os.environ["APP_CONFIG__ACCESS_TOKEN__JWT_SECRET"] = "test-jwt-secret"
+os.environ["APP_CONFIG__ACCESS_TOKEN__RESET_PASSWORD_TOKEN_SECRET"] = (
+    "test-reset-password-secret"
+)
+os.environ["APP_CONFIG__ACCESS_TOKEN__VERIFICATION_TOKEN_SECRET"] = (
+    "test-verification-secret"
+)
 
 from main import main_app
 from models import User, db_helper

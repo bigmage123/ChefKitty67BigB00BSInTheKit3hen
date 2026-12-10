@@ -19,3 +19,5 @@ wheels/
 !.env.template
 
 .vscode
+.vercel
+.env*

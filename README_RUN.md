@@ -89,15 +89,3 @@ APP_CONFIG__EMAIL__RESET_PASSWORD_URL=http://localhost:5173/reset-password
 ```dotenv
 APP_CONFIG__DB__URL=postgresql+asyncpg://user:password@localhost:5432/elijahapi
 ```
-
-## Что происходит при запуске
-- Приложение автоматически создаёт таблицы в базе данных при старте.
-- База данных SQLite будет создана в файле `./test.db` (если используется значение по умолчанию).
-
-## Полезные команды
-- Проверка форматирования кода:
-  ```bash
-  black --check --target-version py312 .
-  ```
-
-> В проекте нет настроенных тестов, поэтому отдельной команды для запуска тестового набора нет.

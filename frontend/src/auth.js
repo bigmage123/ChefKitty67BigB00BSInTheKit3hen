@@ -22,10 +22,24 @@ export function setToken(token) {
   localStorage.setItem(TOKEN_KEY, token)
 }
 
+// Только чистит состояние на этом устройстве (запрос на сервер не отправляет)
 export function logout() {
   auth.token = null
   auth.user = null
   localStorage.removeItem(TOKEN_KEY)
+}
+
+// Полноценный выход: сообщаем серверу (POST /auth/logout), потом чистим состояние.
+// Если сервер не ответил, всё равно выходим на этом устройстве.
+export async function signOut() {
+  try {
+    if (auth.token) {
+      await api('/auth/logout', { method: 'POST', skipAuthRedirect: true })
+    }
+  } catch {
+    /* токен мог уже устареть или сервер недоступен: выходим в любом случае */
+  }
+  logout()
 }
 
 // Загружает данные текущего пользователя. Если токен устарел (401) — выходит из аккаунта.

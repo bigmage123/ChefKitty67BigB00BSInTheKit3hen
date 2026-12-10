@@ -36,7 +36,11 @@ async def build_recipe_response_selective(recipe: Recipe, session: AsyncSession,
             "id": author.id,
             "first_name": author.first_name,
             "last_name": author.last_name,
-        } if author else None
+        } if author else {
+            "id": 0,
+            "first_name": "Удаленный",
+            "last_name": "юзер",
+        }
     
     if "allergens" in includes:
         allergen_links_result = await session.execute(
@@ -154,7 +158,11 @@ async def build_recipe_response(recipe: Recipe, session: AsyncSession) -> dict:
             "id": author.id,
             "first_name": author.first_name,
             "last_name": author.last_name,
-        } if author else None,
+        } if author else {
+            "id": 0,
+            "first_name": "Удаленный",
+            "last_name": "юзер",
+        },
         "allergens": [{"id": a.id, "name": a.name} for a in allergens],
         "ingredients": ingredients,
     }

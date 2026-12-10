@@ -1,5 +1,7 @@
 import { auth } from './auth'
 
+const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '/api').replace(/\/+$/, '')
+
 export class ApiError extends Error {
   constructor(status, detail) {
     super(typeof detail === 'string' ? detail : 'Ошибка запроса')
@@ -27,7 +29,12 @@ function buildQuery(params = {}) {
   return s ? `?${s}` : ''
 }
 
-export async function api(path, { method = 'GET', params, body, form, skipAuthRedirect = false } = {}) {
+// timeout (в миллисекундах): если сервер не ответил за это время, запрос прерывается
+// и мы бросаем ApiError со статусом 504, как будто таймаут сработал на сервере.
+export async function api(
+  path,
+  { method = 'GET', params, body, form, skipAuthRedirect = false, timeout = 0 } = {},
+) {
   const hadToken = !!auth.token
   const headers = {}
   if (auth.token) headers.Authorization = `Bearer ${auth.token}`
@@ -42,11 +49,24 @@ export async function api(path, { method = 'GET', params, body, form, skipAuthRe
     requestBody = JSON.stringify(body)
   }
 
-  const response = await fetch(`/api${path}${buildQuery(params)}`, {
-    method,
-    headers,
-    body: requestBody,
-  })
+  // Если задан timeout, по его истечении запрос отменяется
+  const controller = timeout ? new AbortController() : null
+  const timerId = controller ? setTimeout(() => controller.abort(), timeout) : null
+
+  let response
+  try {
+    response = await fetch(`${API_BASE_URL}${path}${buildQuery(params)}`, {
+      method,
+      headers,
+      body: requestBody,
+      signal: controller ? controller.signal : undefined,
+    })
+  } catch (e) {
+    if (e && e.name === 'AbortError') throw new ApiError(504, null)
+    throw e
+  } finally {
+    clearTimeout(timerId)
+  }
 
   if (!response.ok) {
     if (

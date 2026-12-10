@@ -1,4 +1,4 @@
-from models import db_helper
+from models import db_helper, User
 from schemas import IngredientCreate, IngredientUpdate, IngredientResponse
 from repositories import IngredientRepository
 from queries import IngredientQueries
@@ -6,6 +6,7 @@ from services import RecipeService
 from fastapi import APIRouter, HTTPException, status, Depends, Query
 from typing import List, Optional
 from sqlalchemy.ext.asyncio import AsyncSession
+from authentication.fastapi_users import current_active_superuser
 
 router = APIRouter(
     tags=["Ingredients"],
@@ -52,6 +53,7 @@ async def update_ingredient(
     ingredient_id: int,
     ingredient_update: IngredientUpdate,
     session: AsyncSession = Depends(db_helper.session_getter),
+    _: User = Depends(current_active_superuser),
 ):
     queries = IngredientQueries(session)
     ingredient = await queries.get_by_id(ingredient_id)
@@ -65,7 +67,9 @@ async def update_ingredient(
 # Delete Ingredient
 @router.delete("/{ingredient_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_ingredient(
-    ingredient_id: int, session: AsyncSession = Depends(db_helper.session_getter)
+    ingredient_id: int,
+    session: AsyncSession = Depends(db_helper.session_getter),
+    _: User = Depends(current_active_superuser),
 ):
     queries = IngredientQueries(session)
     ingredient = await queries.get_by_id(ingredient_id)

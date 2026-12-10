@@ -9,7 +9,9 @@ import ResetPasswordView from '../views/ResetPasswordView.vue'
 import RecipeView from '../views/RecipeView.vue'
 import RecipeCreateView from '../views/RecipeCreateView.vue'
 import RecipeEditView from '../views/RecipeEditView.vue'
-import PlaceholderView from '../views/PlaceholderView.vue'
+import ProfileView from '../views/ProfileView.vue'
+import AdminView from '../views/AdminView.vue'
+import DietView from '../views/DietView.vue'
 import NotFoundView from '../views/NotFoundView.vue'
 import { isAuthenticated, isAdmin } from '../auth'
 import { showNotice } from '../notice'
@@ -32,10 +34,13 @@ const router = createRouter({
     { path: '/recipes/:id/edit', name: 'recipe-edit', component: RecipeEditView, meta: { requiresAuth: true } },
     { path: '/recipes/:id', name: 'recipe', component: RecipeView },
 
-    // Временные заглушки: будем заменять настоящими страницами по одной
-    { path: '/profile', component: PlaceholderView, meta: { title: 'Мой профиль', requiresAuth: true } },
-    { path: '/diet', component: PlaceholderView, meta: { title: 'Рацион с ИИ', requiresAuth: true } },
-    { path: '/admin', component: PlaceholderView, meta: { title: 'Администрирование', requiresAuth: true, requiresAdmin: true } },
+    { path: '/profile', name: 'profile', component: ProfileView, meta: { requiresAuth: true } },
+
+    // Администрирование: /admin (выбор раздела) и /admin/<раздел>
+    { path: '/admin/:section?', name: 'admin', component: AdminView, meta: { requiresAuth: true, requiresAdmin: true } },
+
+    // Рацион с ИИ
+    { path: '/diet', name: 'diet', component: DietView, meta: { requiresAuth: true } },
 
     // Любой другой адрес — страница 404
     { path: '/:pathMatch(.*)*', name: 'not-found', component: NotFoundView },

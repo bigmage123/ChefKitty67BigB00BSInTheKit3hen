@@ -98,7 +98,7 @@ async def delete_recipe(
         raise HTTPException(status_code=404, detail="Recipe not found")
     
     # Check if user is the author
-    if db_recipe.author_id != user.id:
+    if not user.is_superuser and db_recipe.author_id != user.id:
         raise HTTPException(status_code=403, detail="You can only delete your own recipes")
     
     await repository.delete(recipe_id)

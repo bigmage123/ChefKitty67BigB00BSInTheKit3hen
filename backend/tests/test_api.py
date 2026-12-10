@@ -3,8 +3,10 @@ import time
 import jwt
 import pytest
 from httpx import AsyncClient
+from sqlalchemy import select
 
 from conftest import create_account
+from models import RecipeAllergen, RecipeIngredient, db_helper
 
 
 def recipe_payload(**overrides: object) -> dict[str, object]:
@@ -417,6 +419,60 @@ async def test_admin_can_delete_another_users_recipe(client: AsyncClient) -> Non
 
     assert deleted.status_code == 204
     assert (await client.get(f"/api/recipes/{recipe_id}")).status_code == 404
+
+
+@pytest.mark.asyncio
+async def test_delete_recipe_removes_allergen_and_ingredient_links(
+    client: AsyncClient,
+) -> None:
+    _, owner_headers = await create_account(client, "delete-linked-recipe@example.com")
+    _, admin_headers = await create_account(
+        client,
+        "delete-linked-recipe-admin@example.com",
+        is_superuser=True,
+    )
+    allergen_response = await client.post(
+        "/api/allergens/",
+        json={"name": "Delete test allergen"},
+        headers=admin_headers,
+    )
+    ingredient_response = await client.post(
+        "/api/ingredients/",
+        json={"name": "Delete test ingredient"},
+    )
+    assert allergen_response.status_code == 201, allergen_response.text
+    assert ingredient_response.status_code == 201, ingredient_response.text
+
+    created = await client.post(
+        "/api/recipes/",
+        headers=owner_headers,
+        json=recipe_payload(
+            allergen_ids=[allergen_response.json()["id"]],
+            ingredients=[
+                {
+                    "ingredient_id": ingredient_response.json()["id"],
+                    "quantity": 1,
+                    "measurement": 1,
+                }
+            ],
+        ),
+    )
+    assert created.status_code == 201, created.text
+    recipe_id = created.json()["id"]
+
+    deleted = await client.delete(
+        f"/api/recipes/{recipe_id}",
+        headers=owner_headers,
+    )
+
+    assert deleted.status_code == 204
+    async with db_helper.session_factory() as session:
+        assert await session.scalar(
+            select(RecipeAllergen).where(RecipeAllergen.recipe_id == recipe_id)
+        ) is None
+        assert await session.scalar(
+            select(RecipeIngredient).where(RecipeIngredient.recipe_id == recipe_id)
+        ) is None
 
 
 @pytest.mark.parametrize(

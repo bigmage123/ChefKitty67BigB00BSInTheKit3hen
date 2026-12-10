@@ -1,5 +1,5 @@
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select
+from sqlalchemy import delete, select
 from models import Recipe, RecipeAllergen, RecipeIngredient
 from schemas import RecipeCreate, RecipeUpdate
 
@@ -55,6 +55,12 @@ class RecipeRepository:
         if not db_recipe:
             return False
 
+        await self.session.execute(
+            delete(RecipeAllergen).where(RecipeAllergen.recipe_id == recipe_id)
+        )
+        await self.session.execute(
+            delete(RecipeIngredient).where(RecipeIngredient.recipe_id == recipe_id)
+        )
         await self.session.delete(db_recipe)
         await self.session.commit()
         return True

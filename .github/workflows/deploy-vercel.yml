@@ -31,6 +31,7 @@ jobs:
       APP_CONFIG_EMAIL_PASSWORD: ${{ secrets.APP_CONFIG_EMAIL_PASSWORD }}
       APP_CONFIG_EMAIL_USERNAME: ${{ secrets.APP_CONFIG_EMAIL_USERNAME }}
       APP_CONFIG_OPENROUTER_API_KEY: ${{ secrets.APP_CONFIG_OPENROUTER_API_KEY }}
+      APP_CONFIG_OPENROUTER_MODEL: ${{ vars.APP_CONFIG_OPENROUTER_MODEL }}
 
     steps:
       - name: Checkout tested commit
@@ -85,7 +86,8 @@ jobs:
             --env "APP_CONFIG__EMAIL__FROM_EMAIL=$APP_CONFIG_EMAIL_FROM_EMAIL" \
             --env "APP_CONFIG__EMAIL__PASSWORD=$APP_CONFIG_EMAIL_PASSWORD" \
             --env "APP_CONFIG__EMAIL__USERNAME=$APP_CONFIG_EMAIL_USERNAME" \
-            --env "APP_CONFIG__OPENROUTER__API_KEY=$APP_CONFIG_OPENROUTER_API_KEY"
+            --env "APP_CONFIG__OPENROUTER__API_KEY=$APP_CONFIG_OPENROUTER_API_KEY" \
+            --env "APP_CONFIG__OPENROUTER__MODEL=$APP_CONFIG_OPENROUTER_MODEL"
 
       - name: Report missing Vercel configuration
         if: >-

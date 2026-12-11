@@ -287,7 +287,7 @@ username=user@example.com&password=password123
 ]
 ```
 
-Для работы задайте `APP_CONFIG__OPENROUTER__API_KEY` в переменных окружения backend. Не помещайте реальный ключ в репозиторий. Модель по умолчанию — `openrouter/free`; при деплое через GitHub Actions ее можно переопределить переменной репозитория `APP_CONFIG__OPENROUTER__MODEL`. Адрес API и таймаут настраиваются через `APP_CONFIG__OPENROUTER__BASE_URL` и `APP_CONFIG__OPENROUTER__TIMEOUT_SECONDS`.
+Для работы задайте `APP_CONFIG__OPENROUTER__API_KEY` в переменных окружения backend. Не помещайте реальный ключ в репозиторий. Модель по умолчанию — `openrouter/free`; при деплое через GitHub Actions ее можно переопределить переменной репозитория `APP_CONFIG_OPENROUTER_MODEL`. Базовый URL можно задать переменной репозитория `APP_CONFIG_OPENROUTER_BASE_URL` (по умолчанию `https://openrouter.ai/api/v1`). Таймаут настраивается через `APP_CONFIG__OPENROUTER__TIMEOUT_SECONDS`.
 
 Ошибки конфигурации генерации возвращают `503`; ошибки или некорректный ответ AI-провайдера — `502` (таймаут — `504`).
 AI-генерация не гарантирует безопасность при аллергии: проверяйте состав продуктов и риск перекрестного загрязнения перед приготовлением.

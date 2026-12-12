@@ -17,22 +17,28 @@ jobs:
       github.event.workflow_run.event == 'push'
     runs-on: ubuntu-latest
     env:
+      #vercel secrets
       VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
       VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
       VERCEL_FRONTEND_PROJECT_ID: ${{ secrets.VERCEL_FRONTEND_PROJECT_ID }}
       VERCEL_BACKEND_PROJECT_ID: ${{ secrets.VERCEL_BACKEND_PROJECT_ID }}
-      VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL }}
-      APP_CONFIG_FRONTEND_URL: ${{ vars.APP_CONFIG_FRONTEND_URL }}
-      APP_CONFIG_DB_URL: ${{ secrets.APP_CONFIG_DB_URL }}
-      APP_CONFIG_ACCESS_TOKEN_JWT_SECRET: ${{ secrets.APP_CONFIG_ACCESS_TOKEN_JWT_SECRET }}
-      APP_CONFIG_ACCESS_TOKEN_RESET_PASSWORD_TOKEN_SECRET: ${{ secrets.APP_CONFIG_ACCESS_TOKEN_RESET_PASSWORD_TOKEN_SECRET }}
-      APP_CONFIG_ACCESS_TOKEN_VERIFICATION_TOKEN_SECRET: ${{ secrets.APP_CONFIG_ACCESS_TOKEN_VERIFICATION_TOKEN_SECRET }}
-      APP_CONFIG_EMAIL_FROM_EMAIL: ${{ secrets.APP_CONFIG_EMAIL_FROM_EMAIL }}
-      APP_CONFIG_EMAIL_PASSWORD: ${{ secrets.APP_CONFIG_EMAIL_PASSWORD }}
-      APP_CONFIG_EMAIL_USERNAME: ${{ secrets.APP_CONFIG_EMAIL_USERNAME }}
-      APP_CONFIG_OPENROUTER_API_KEY: ${{ secrets.APP_CONFIG_OPENROUTER_API_KEY }}
-      APP_CONFIG_OPENROUTER_MODEL: ${{ vars.APP_CONFIG_OPENROUTER_MODEL }}
-      APP_CONFIG_OPENROUTER_BASE_URL: ${{ vars.APP_CONFIG_OPENROUTER_BASE_URL }}
+      #Frontend
+      VITE_API__BASE_URL: ${{ vars.VITE_API_BASE_URL }}
+      #Backend общие
+      APP_CONFIG__FRONTEND_URL: ${{ vars.APP_CONFIG_FRONTEND_URL }}
+      APP_CONFIG__DB__URL: ${{ secrets.APP_CONFIG_DB_URL }}
+      #Backend токены
+      APP_CONFIG__ACCESS_TOKEN__JWT_SECRET: ${{ secrets.APP_CONFIG_ACCESS_TOKEN_JWT_SECRET }}
+      APP_CONFIG__ACCESS_TOKEN__RESET_PASSWORD_TOKEN_SECRET: ${{ secrets.APP_CONFIG_ACCESS_TOKEN_RESET_PASSWORD_TOKEN_SECRET }}
+      APP_CONFIG__ACCESS_TOKEN__VERIFICATION_TOKEN_SECRET: ${{ secrets.APP_CONFIG_ACCESS_TOKEN_VERIFICATION_TOKEN_SECRET }}
+      #Backend email
+      APP_CONFIG__EMAIL__FROM_EMAIL: ${{ secrets.APP_CONFIG_EMAIL_FROM_EMAIL }}
+      APP_CONFIG__EMAIL__PASSWORD: ${{ secrets.APP_CONFIG_EMAIL_PASSWORD }}
+      APP_CONFIG__EMAIL__USERNAME: ${{ secrets.APP_CONFIG_EMAIL_USERNAME }}
+      #Backend openrouter
+      APP_CONFIG__OPENROUTER__API_KEY: ${{ secrets.APP_CONFIG_OPENROUTER_API_KEY }}
+      APP_CONFIG__OPENROUTER__MODEL: ${{ vars.APP_CONFIG_OPENROUTER_MODEL }}
+      APP_CONFIG__OPENROUTER__BASE_URL: ${{ vars.APP_CONFIG_OPENROUTER_BASE_URL }}
 
     steps:
       - name: Checkout tested commit
@@ -50,7 +56,7 @@ jobs:
           env.VERCEL_TOKEN != '' &&
           env.VERCEL_ORG_ID != '' &&
           env.VERCEL_FRONTEND_PROJECT_ID != '' &&
-          env.VITE_API_BASE_URL != ''
+          env.VITE_API__BASE_URL != ''
         working-directory: frontend
         run: >-
           npx --yes vercel@latest deploy --prod --yes
@@ -63,33 +69,33 @@ jobs:
           env.VERCEL_TOKEN != '' &&
           env.VERCEL_ORG_ID != '' &&
           env.VERCEL_BACKEND_PROJECT_ID != '' &&
-          env.APP_CONFIG_FRONTEND_URL != '' &&
-          env.APP_CONFIG_DB_URL != '' &&
-          env.APP_CONFIG_ACCESS_TOKEN_JWT_SECRET != '' &&
-          env.APP_CONFIG_ACCESS_TOKEN_RESET_PASSWORD_TOKEN_SECRET != '' &&
-          env.APP_CONFIG_ACCESS_TOKEN_VERIFICATION_TOKEN_SECRET != '' &&
-          env.APP_CONFIG_EMAIL_FROM_EMAIL != '' &&
-          env.APP_CONFIG_EMAIL_PASSWORD != '' &&
-          env.APP_CONFIG_EMAIL_USERNAME != '' &&
-          env.APP_CONFIG_OPENROUTER_API_KEY != ''
+          env.APP_CONFIG__FRONTEND_URL != '' &&
+          env.APP_CONFIG__DB__URL != '' &&
+          env.APP_CONFIG__ACCESS_TOKEN__JWT_SECRET != '' &&
+          env.APP_CONFIG__ACCESS_TOKEN__RESET_PASSWORD_TOKEN_SECRET != '' &&
+          env.APP_CONFIG__ACCESS_TOKEN__VERIFICATION_TOKEN_SECRET != '' &&
+          env.APP_CONFIG__EMAIL__FROM_EMAIL != '' &&
+          env.APP_CONFIG__EMAIL__PASSWORD != '' &&
+          env.APP_CONFIG__EMAIL__USERNAME != '' &&
+          env.APP_CONFIG__OPENROUTER__API_KEY != ''
         working-directory: backend
         run: |
           npx --yes vercel@latest deploy --prod --yes \
             --scope "$VERCEL_ORG_ID" \
             --project "$VERCEL_BACKEND_PROJECT_ID" \
             --env "PYTHONPATH=app" \
-            --env "APP_CONFIG__APP__FRONTEND_URL=$APP_CONFIG_FRONTEND_URL" \
-            --env "APP_CONFIG__DB__URL=$APP_CONFIG_DB_URL" \
-            --env "APP_CONFIG__ACCESS_TOKEN__JWT_SECRET=$APP_CONFIG_ACCESS_TOKEN_JWT_SECRET" \
-            --env "APP_CONFIG__ACCESS_TOKEN__RESET_PASSWORD_TOKEN_SECRET=$APP_CONFIG_ACCESS_TOKEN_RESET_PASSWORD_TOKEN_SECRET" \
-            --env "APP_CONFIG__ACCESS_TOKEN__VERIFICATION_TOKEN_SECRET=$APP_CONFIG_ACCESS_TOKEN_VERIFICATION_TOKEN_SECRET" \
+            --env "APP_CONFIG__APP__FRONTEND_URL=$APP_CONFIG__FRONTEND_URL" \
+            --env "APP_CONFIG__DB__URL=$APP_CONFIG__DB__URL" \
+            --env "APP_CONFIG__ACCESS_TOKEN__JWT_SECRET=$APP_CONFIG__ACCESS_TOKEN__JWT_SECRET" \
+            --env "APP_CONFIG__ACCESS_TOKEN__RESET_PASSWORD_TOKEN_SECRET=$APP_CONFIG__ACCESS_TOKEN__RESET_PASSWORD_TOKEN_SECRET" \
+            --env "APP_CONFIG__ACCESS_TOKEN__VERIFICATION_TOKEN_SECRET=$APP_CONFIG__ACCESS_TOKEN__VERIFICATION_TOKEN_SECRET" \
             --env "APP_CONFIG__EMAIL__ENABLED=true" \
-            --env "APP_CONFIG__EMAIL__FROM_EMAIL=$APP_CONFIG_EMAIL_FROM_EMAIL" \
-            --env "APP_CONFIG__EMAIL__PASSWORD=$APP_CONFIG_EMAIL_PASSWORD" \
-            --env "APP_CONFIG__EMAIL__USERNAME=$APP_CONFIG_EMAIL_USERNAME" \
-            --env "APP_CONFIG__OPENROUTER__API_KEY=$APP_CONFIG_OPENROUTER_API_KEY" \
-            --env "APP_CONFIG__OPENROUTER__MODEL=$APP_CONFIG_OPENROUTER_MODEL" \
-            --env "APP_CONFIG__OPENROUTER__BASE_URL=$APP_CONFIG_OPENROUTER_BASE_URL"
+            --env "APP_CONFIG__EMAIL__FROM_EMAIL=$APP_CONFIG__EMAIL__FROM_EMAIL" \
+            --env "APP_CONFIG__EMAIL__PASSWORD=$APP_CONFIG__EMAIL__PASSWORD" \
+            --env "APP_CONFIG__EMAIL__USERNAME=$APP_CONFIG__EMAIL__USERNAME" \
+            --env "APP_CONFIG__OPENROUTER__API_KEY=$APP_CONFIG__OPENROUTER__API_KEY" \
+            --env "APP_CONFIG__OPENROUTER__MODEL=$APP_CONFIG__OPENROUTER__MODEL" \
+            --env "APP_CONFIG__OPENROUTER__BASE_URL=$APP_CONFIG__OPENROUTER__BASE_URL"
 
       - name: Report missing Vercel configuration
         if: >-
@@ -97,16 +103,16 @@ jobs:
           env.VERCEL_ORG_ID == '' ||
           env.VERCEL_FRONTEND_PROJECT_ID == '' ||
           env.VERCEL_BACKEND_PROJECT_ID == '' ||
-          env.VITE_API_BASE_URL == '' ||
-          env.APP_CONFIG_FRONTEND_URL == '' ||
-          env.APP_CONFIG_DB_URL == '' ||
-          env.APP_CONFIG_ACCESS_TOKEN_JWT_SECRET == '' ||
-          env.APP_CONFIG_ACCESS_TOKEN_RESET_PASSWORD_TOKEN_SECRET == '' ||
-          env.APP_CONFIG_ACCESS_TOKEN_VERIFICATION_TOKEN_SECRET == '' ||
-          env.APP_CONFIG_EMAIL_FROM_EMAIL == '' ||
-          env.APP_CONFIG_EMAIL_PASSWORD == '' ||
-          env.APP_CONFIG_EMAIL_USERNAME == '' ||
-          env.APP_CONFIG_OPENROUTER_API_KEY == ''
+          env.VITE_API__BASE_URL == '' ||
+          env.APP_CONFIG__FRONTEND_URL == '' ||
+          env.APP_CONFIG__DB__URL == '' ||
+          env.APP_CONFIG__ACCESS_TOKEN__JWT_SECRET == '' ||
+          env.APP_CONFIG__ACCESS_TOKEN__RESET_PASSWORD_TOKEN_SECRET == '' ||
+          env.APP_CONFIG__ACCESS_TOKEN__VERIFICATION_TOKEN_SECRET == '' ||
+          env.APP_CONFIG__EMAIL__FROM_EMAIL == '' ||
+          env.APP_CONFIG__EMAIL__PASSWORD == '' ||
+          env.APP_CONFIG__EMAIL__USERNAME == '' ||
+          env.APP_CONFIG__OPENROUTER__API_KEY == ''
         run: |
           echo "Deployment failed: one or more required GitHub Actions secrets or variables are missing." >&2
           exit 1
